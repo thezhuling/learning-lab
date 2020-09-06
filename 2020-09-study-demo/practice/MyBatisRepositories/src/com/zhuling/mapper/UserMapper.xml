@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuling.mapper.UserMapper">
+    <select id="findUserById" parameterType="int" resultType="user">
+        select * from zhuling.user where user_id = #{user_id}
+    </select>
+
+    <select id="findUserByName" parameterType="java.lang.String" resultType="user">
+        select * from zhuling.user where username like '%${value}%'
+    </select>
+
+    <insert id="insertUser" parameterType="user">
+        <selectKey keyProperty="user_id" order="AFTER" resultType="int">
+            select LAST_INSERT_ID()
+        </selectKey>
+        insert into zhuling.user (username, password, sex, address, telephone)
+        values (#{username},#{password},#{sex},#{address},#{telephone});
+    </insert>
+
+    <update id="updateUser" keyProperty="user_id" parameterType="user">
+        update zhuling.user set username = #{username}, password = #{password} where user_id = #{user_id}
+    </update>
+
+    <delete id="deleteUser" parameterType="int">
+        delete from zhuling.user where user_id = #{user_id}
+    </delete>
+</mapper>
