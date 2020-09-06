@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+                          http://www.springframework.org/schema/beans/spring-beans.xsd
+                          http://www.springframework.org/schema/context
+                          http://www.springframework.org/schema/context/spring-context.xsd">
+
+    <!--    数据源-->
+    <context:property-placeholder location="classpath:jdbcInfo.properties"></context:property-placeholder>
+
+    <bean id="dataSource" class="com.zaxxer.hikari.HikariDataSource" destroy-method="close">
+        <property name="driverClassName" value="${jdbc.driverClassName}"></property>
+        <property name="jdbcUrl" value="${jdbc.jdbcUrl}"></property>
+        <property name="username" value="${jdbc.username}"></property>
+        <property name="password" value="${jdbc.password}"></property>
+        <property name="connectionTimeout" value="${jdbc.connectionTimeout}"></property>
+        <property name="idleTimeout" value="${jdbc.idleTimeout}"></property>
+        <property name="maxLifetime" value="${jdbc.maxLifetime}"></property>
+        <property name="minimumIdle" value="${jdbc.minimumIdle}"></property>
+        <property name="maximumPoolSize" value="${jdbc.maximumPoolSize}"></property>
+        <property name="poolName" value="${jdbc.poolName}"></property>
+        <property name="leakDetectionThreshold" value="${jdbc.leakDetectionThreshold}"></property>
+    </bean>
+
+    <!--    事务管理器-->
+    <bean id="transactionManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
+        <property name="dataSource" ref="dataSource"></property>
+    </bean>
+
+    <!--    配置mybatis工厂 SQLSessionFactory-->
+    <bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <property name="configLocation" value="classpath:mybatis.xml"></property>
+        <property name="dataSource" ref="dataSource"></property>
+    </bean>
+
+    <!--    配置mapper扫描器-->
+    <bean class="org.mybatis.spring.mapper.MapperScannerConfigurer">
+        <property name="basePackage" value="com.zhuling.mapper"></property>
+    </bean>
+</beans>

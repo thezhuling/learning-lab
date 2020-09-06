@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuling.mapper.keywordstask.KeyWordsTaskDao">
+    <insert id="insertKeyWordsTaskList" parameterType="java.util.ArrayList">
+        insert into zhuling.key_words_task (key_words_id) values
+        <foreach collection="list" item="item" index="index" separator=",">
+            (#{item.key_words_id})
+        </foreach>
+    </insert>
+
+    <delete id="removeKeyWordsTaskByKeyWordsId" parameterType="int">
+        delete from zhuling.key_words_task where key_words_id = #{key_words_id}
+    </delete>
+</mapper>
