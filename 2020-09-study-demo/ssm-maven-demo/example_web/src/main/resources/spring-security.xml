@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans:beans xmlns="http://www.springframework.org/schema/security"
+             xmlns:beans="http://www.springframework.org/schema/beans"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="http://www.springframework.org/schema/beans
+    http://www.springframework.org/schema/beans/spring-beans.xsd
+    http://www.springframework.org/schema/security
+    https://www.springframework.org/schema/security/spring-security.xsd">
+
+    <!-- 跨域设置 -->
+    <beans:bean id="corsConfiguration" class="org.springframework.web.cors.CorsConfiguration">
+
+        <beans:property name="allowedOrigins">
+            <beans:list>
+                <beans:value>*</beans:value>
+            </beans:list>
+        </beans:property>
+
+        <beans:property name="allowedHeaders">
+            <beans:list>
+                <beans:value>*</beans:value>
+            </beans:list>
+        </beans:property>
+
+        <beans:property name="allowedMethods">
+            <beans:list>
+                <beans:value>GET</beans:value>
+                <beans:value>POST</beans:value>
+                <beans:value>PUT</beans:value>
+                <beans:value>DELETE</beans:value>
+                <beans:value>TRACE</beans:value>
+                <beans:value>OPTIONS</beans:value>
+            </beans:list>
+        </beans:property>
+    </beans:bean>
+
+    <beans:bean id="corsSource" class="org.springframework.web.cors.UrlBasedCorsConfigurationSource">
+        <beans:property name="corsConfigurations">
+            <beans:map>
+                <beans:entry key="/**" value-ref="corsConfiguration"/>
+            </beans:map>
+        </beans:property>
+    </beans:bean>
+
+
+    <!-- http -->
+    <!--  设置过滤的静态资源  -->
+    <http pattern="/html/pages/login.html" security="none"></http>
+    <http pattern="/html/css/**" security="none"></http>
+    <http pattern="/html/img/**" security="none"></http>
+    <http pattern="/html/plugins/**" security="none"></http>
+    <http pattern="/html/utils/**" security="none"></http>
+    <http pattern="/html/js/**" security="none"></http>
+
+    <http entry-point-ref="loginEntryPoint" create-session="stateless">
+        <cors configuration-source-ref="corsSource"/>
+        <!-- 添加LoginFilter -->
+        <custom-filter ref="customLoginFilter" before="FORM_LOGIN_FILTER"/>
+        <!-- 添加jwtFilter -->
+        <custom-filter ref="jwtFilter" before="LOGOUT_FILTER"/>
+        <!-- 添加LogoutFilter（需要配置logout可以继续往后看） -->
+        <custom-filter ref="logoutFilter" position="LOGOUT_FILTER"/>
+        <csrf disabled="true"/>
+        <intercept-url pattern="/login" method="POST" access="permitAll"/>
+        <intercept-url pattern="/**" access="isAuthenticated()"/>
+    </http>
+
+    <!-- authenticationManager，用于保持认证信息 -->
+    <authentication-manager alias="authenticationManager">
+        <authentication-provider ref="customProvider"></authentication-provider>
+        <authentication-provider>
+            <user-service>
+                <user name="user" password="user" authorities="ROLE_USER"/>
+                <user name="admin" password="admin" authorities="ROLE_ADMIN"/>
+            </user-service>
+        </authentication-provider>
+    </authentication-manager>
+
+
+    <!-- 以下是各种bean -->
+    <beans:bean id="logoutFilter" class="org.springframework.security.web.authentication.logout.LogoutFilter">
+        <!-- 配置构造函数 -->
+        <beans:constructor-arg index="0">
+            <beans:bean id="myLogoutHandler" class="com.zhuling.example.filters.MyLogoutSuccessHandler"/>
+        </beans:constructor-arg>
+        <beans:constructor-arg index="1">
+            <beans:bean id="headerWriterLogoutHandler"
+                        class="org.springframework.security.web.authentication.logout.HeaderWriterLogoutHandler">
+                <beans:constructor-arg index="0">
+                    <beans:bean id="tokenClearHeaderWriter" class="com.zhuling.example.filters.TokenClearHeaderWriter"/>
+                </beans:constructor-arg>
+            </beans:bean>
+        </beans:constructor-arg>
+    </beans:bean>
+
+    <beans:bean id="customLoginFilter" class="com.zhuling.example.filters.CustomAuthenticationFilter">
+        <beans:property name="authenticationManager" ref="authenticationManager"/>
+        <!-- 配置用户名字段 -->
+        <beans:property name="usernameParameter" value="loginName"/>
+        <!-- 配置密码字段 -->
+        <beans:property name="passwordParameter" value="loginPassword"/>
+        <beans:property name="authenticationSuccessHandler">
+            <beans:bean class="com.zhuling.example.filters.MyAuthenticationSuccessHandler">
+            </beans:bean>
+        </beans:property>
+        <beans:property name="authenticationFailureHandler">
+            <beans:bean
+                    class="com.zhuling.example.filters.MyAuthenticationFailureHandler">
+            </beans:bean>
+        </beans:property>
+    </beans:bean>
+</beans:beans>
+

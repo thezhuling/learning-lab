@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:aop="http://www.springframework.org/schema/aop"
+       xmlns:mvc="http://www.springframework.org/schema/mvc"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+       http://www.springframework.org/schema/beans/spring-beans.xsd
+       http://www.springframework.org/schema/context
+       http://www.springframework.org/schema/context/spring-context.xsd
+       http://www.springframework.org/schema/aop
+       http://www.springframework.org/schema/aop/spring-aop.xsd
+       http://www.springframework.org/schema/mvc
+       http://www.springframework.org/schema/mvc/spring-mvc.xsd">
+
+    <!--配置包扫描器 扫描使用注解的类-->
+    <context:component-scan base-package="com.zhuling.example.controller"></context:component-scan>
+
+    <!--开启AOP注解-->
+    <!--
+		支持AOP的注解支持，AOP底层使用代理技术
+		JDK动态代理，要求必须有接口
+		cglib代理，生成子类对象，proxy-target-class="true" 默认使用cglib的方式
+	-->
+    <aop:aspectj-autoproxy expose-proxy="true"></aop:aspectj-autoproxy>
+
+    <!--加载注解驱动-->
+    <mvc:annotation-driven>
+        <mvc:async-support default-timeout="3000"></mvc:async-support>
+        <mvc:message-converters>
+            <ref bean="stringHttpMessageConverter"></ref>
+            <ref bean="mappingJackson2HttpMessageConverter"></ref>
+        </mvc:message-converters>
+    </mvc:annotation-driven>
+
+    <bean id="stringHttpMessageConverter" class="org.springframework.http.converter.StringHttpMessageConverter">
+        <constructor-arg value="UTF-8"></constructor-arg>
+        <!--关闭响应消息头 response header accept-charset-->
+        <property name="writeAcceptCharset" value="false"></property>
+    </bean>
+
+    <!--配置JSON转换处理-->
+
+    <bean id="NON_NULL" class="org.springframework.beans.factory.config.FieldRetrievingFactoryBean">
+        <property name="staticField" value="com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL"/>
+    </bean>
+
+    <bean id="mappingJackson2HttpMessageConverter"
+          class="org.springframework.http.converter.json.MappingJackson2HttpMessageConverter">
+        <property name="supportedMediaTypes">
+            <list>
+                <value>text/html;charset=UTF-8</value>
+                <value>application/json;charset=UTF-8</value>
+                <value>application/xml;charset=UTF-8</value>
+            </list>
+        </property>
+
+        <property name="objectMapper">
+            <bean class="com.fasterxml.jackson.databind.ObjectMapper">
+                <!-- 处理responseBody 里面日期类型 -->
+                <property name="dateFormat">
+                    <bean class="java.text.SimpleDateFormat">
+                        <constructor-arg type="java.lang.String" value="yyyy-MM-dd HH:mm:ss"/>
+                        <!-- 时区指定 -->
+                        <property name="timeZone" value="GMT+8"></property>
+                    </bean>
+                </property>
+
+                <!-- 为null字段时不显示 -->
+
+                <!-- 数据是否空值处理: ALWAYS,  NON_NULL,   NON_DEFAULT, NON_EMPTY -->
+                <property name="serializationInclusion" ref="NON_NULL"/>
+                <!--                    <value type="com.fasterxml.jackson.annotation.JsonInclude.Include">NON_NULL</value>-->
+                <!--                </property>-->
+            </bean>
+        </property>
+    </bean>
+
+    <!--    配置视图解析器-->
+    <bean class="org.springframework.web.servlet.view.InternalResourceViewResolver">
+        <property name="viewClass" value="org.springframework.web.servlet.view.JstlView"></property>
+        <property name="suffix" value=".jsp"></property>
+    </bean>
+    <!--    配置文件上传解析器：MultipartResolver-->
+    <bean id="multipartResolver"
+          class="org.springframework.web.multipart.support.StandardServletMultipartResolver"></bean>
+
+    <!-- 设置静态资源不过滤 -->
+    <mvc:resources location="/css/" mapping="/css/**"/>
+    <mvc:resources location="/img/" mapping="/img/**"/>
+    <mvc:resources location="/js/" mapping="/js/**"/>
+    <mvc:resources location="/plugins/" mapping="/plugins/**"/>
+</beans>
