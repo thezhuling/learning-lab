@@ -15,10 +15,10 @@ import javax.annotation.Resource;
 @Component
 @Slf4j
 public class AppUserCacheService {
-    @Resource
-    private RedisTemplate<Object, Object> redisTemplate;
+//    @Resource
+//    private RedisTemplate<Object, Object> redisTemplate;
 
-    public void testCache() {
-        redisTemplate.opsForValue().set("123", "456");
-    }
+//    public void testCache() {
+//        redisTemplate.opsForValue().set("123", "456");
+//    }
 }

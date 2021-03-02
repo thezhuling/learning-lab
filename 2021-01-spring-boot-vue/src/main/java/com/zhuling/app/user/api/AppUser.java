@@ -12,8 +12,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * @Description: 用户控制层
@@ -31,10 +34,14 @@ public class AppUser {
     @Resource
     private AppUserService appUserService;
 
-    @Resource AppUserCacheService appUserCacheService;
+//    @Resource
+//    AppUserCacheService appUserCacheService;
+
+//    @Resource
+//    private RedisTemplate<Object, Object> redisTemplate;
 
     @Resource
-    private RedisTemplate<Object, Object> redisTemplate;
+    private RestTemplate restTemplate;
 
     @PostMapping("/addAppUser")
     public String addAppUser(AppUserDto appUserDto) {
@@ -57,7 +64,20 @@ public class AppUser {
 
     @PostMapping("/testCache")
     public String testCache() {
-        appUserCacheService.testCache();
+//        appUserCacheService.testCache();
         return "ok";
+    }
+
+    @GetMapping("get-appdata")
+    public String getAppData() {
+        long beginDate = System.currentTimeMillis();
+        Map<String, String> heads = new HashMap<>();
+        heads.put("sessionid", "00000000000000000000000000000000");
+        String URL = "http://127.0.0.1:9090/demo/ok";
+        String str = restTemplate.getForObject(URL, String.class, heads);
+        long endDate = System.currentTimeMillis();
+        log.info(str);
+        log.info("方法执行耗时{}ms", endDate - beginDate);
+        return str;
     }
 }

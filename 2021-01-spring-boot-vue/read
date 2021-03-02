@@ -1,0 +1,13 @@
+#替换服务器文件
+scp -r  build/libs/app.war root@127.0.0.1:/server/zaizao/app.war
+
+#建立映射 并启动容器
+docker run -d  -p 8080:8080 -v /server/webapp:/usr/local/tomcat/webapps --name tomcat tomcat
+
+#建立映射 并启动容器
+docker run --name=zaizao
+   --env=LANG=C.UTF-8
+   --volume=/server/zaizao/app.war:/usr/local/tomcat/webapps/app.war
+   --volume=/server/zaizao/logs:/usr/local/tomcat/logs
+   --volume=/server/zaizao/run.sh:/usr/local/tomcat/run.sh
+     -p 10000:8080 -t docker.io/tomcat sh /usr/local/tomcat/run.sh
