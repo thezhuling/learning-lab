@@ -9,7 +9,7 @@ spring:
     redis:
       time-to-live: 259200000
   datasource:
-    url: jdbc:mysql://127.0.0.1:3306/zaizao?useUnicode=true&characterEncoding=utf8&useSSL=false&zeroDateTimeBehavior=convertToNull&tinyInt1isBit=false
+    url: jdbc:mysql://127.0.0.1:3306/jan_test?useUnicode=true&characterEncoding=utf8&useSSL=false&zeroDateTimeBehavior=convertToNull&tinyInt1isBit=false
     username: root
     password: changeme
     driverClassName: com.mysql.cj.jdbc.Driver
@@ -31,7 +31,7 @@ spring:
     port: 6379
     database: 0
     password: changeme
-    timeout: 10000
+    timeout: 100000
     jedis:
       pool:
         max-active: 1024
@@ -40,7 +40,7 @@ spring:
         min-idle: 5
 eureka:
   instance:
-    hostname: order-service
+    hostname: company-service
     prefer-ip-address: true
     instance-id: ${spring.cloud.client.ip-address}:${server.port}
   client:
