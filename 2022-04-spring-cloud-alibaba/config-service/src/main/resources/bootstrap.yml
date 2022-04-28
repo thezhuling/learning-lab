@@ -5,12 +5,4 @@ spring:
     nacos:
       config:
         server-addr: 127.0.0.1:8848
-        ## 配置内容的数据格式，目前只支持 properties 和 yaml 类型，这个和dataId有关-> ${prefix}-${spring.profiles.active}.${file-extension}
-        file-extension: properties
-      discovery:
-        enabled: true
-management:
-  endpoints:
-    web:
-      exposure:
-        include: '*'
+        file-extension: yaml
