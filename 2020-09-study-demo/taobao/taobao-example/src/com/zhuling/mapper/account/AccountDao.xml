@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuling.mapper.account.AccountDao">
+    <select id="getAccountList" parameterType="com.alibaba.fastjson.JSONObject"
+            resultType="com.alibaba.fastjson.JSONObject" statementType="CALLABLE">
+        call zhuling.getAccountList(#{channel}, #{current_page}, #{page_size});
+    </select>
+
+    <update id="restLoginState" parameterType="com.alibaba.fastjson.JSONObject">
+        UPDATE zhuling.taobao_account_login
+            SET taobao_account_login_type = 0,execute_num = 0,updateDate = now()
+        WHERE taobao_account_id = #{account_id};
+    </update>
+
+    <select id="setAccountDefault" parameterType="com.alibaba.fastjson.JSONObject">
+        call zhuling.setAccountDefaultState(#{account_id});
+    </select>
+
+    <delete id="removeAccountLoginTask" parameterType="int">
+        delete from zhuling.taobao_account_login where taobao_account_id = #{account_id};
+    </delete>
+
+    <delete id="removeAccount" parameterType="com.alibaba.fastjson.JSONObject">
+        delete from zhuling.taobao_account where taobao_account_id = #{account_id};
+    </delete>
+</mapper>

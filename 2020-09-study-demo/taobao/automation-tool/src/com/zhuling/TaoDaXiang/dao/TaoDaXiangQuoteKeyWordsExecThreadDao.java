@@ -1,0 +1,78 @@
+package com.zhuling.TaoDaXiang.dao;
+
+import com.zhuling.TaoBao.tools.TaoBaoLogicTools;
+import com.zhuling.TaoBao.tools.TaoBaoMethod;
+import com.zhuling.TaoDaXiang.tools.TaoDaXiangLogicTools;
+import com.zhuling.TaoDaXiang.tools.TaoDaXiangMethod;
+import com.zhuling.service.IExecFinish;
+import com.zhuling.thread.JobThread;
+import com.zhuling.tools.BasicsTools;
+import com.zhuling.tools.ExceptionTools;
+import com.zhuling.tools.selenium.SeleniumTools;
+import net.sf.json.JSONArray;
+import net.sf.json.JSONObject;
+import org.apache.log4j.Logger;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+
+/**
+ * @program: AutomationTool
+ * @description:
+ * @author: Zhuling
+ * @create: 2019-12-10 01:41
+ */
+public class TaoDaXiangQuoteKeyWordsExecThreadDao extends JobThread {
+    private static Logger logger = Logger.getLogger(TaoDaXiangQuoteKeyWordsExecThreadDao.class);
+    private JSONObject data;
+    public IExecFinish execFinish;
+
+    public void setExecFinish(IExecFinish execFinish) {
+        this.execFinish = execFinish;
+    }
+
+    public TaoDaXiangQuoteKeyWordsExecThreadDao(JSONObject data) {
+        this.data = data;
+        this.data.put("info", new JSONArray());
+    }
+    @Override
+    public void execute() {
+        StringBuffer log = new StringBuffer();
+        log.append(BasicsTools.getForDate("yyyy-MM-dd HH:mm:ss SSS")).append("\r\n");
+        log.append("开始数据同步确认，id为" + this.getKey()).append("\r\n");
+        log.append(data).append("\r\n");
+        boolean stepType = false;
+        JSONObject items = new JSONObject();
+        WebDriver driver = null;
+        try {
+            //初始化一个chrome浏览器实例driver
+            ChromeOptions options = new ChromeOptions();
+            options.setExperimentalOption("excludeSwitches", new String[]{"enable-automation"});
+            options.addArguments("user-agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/78.0.3904.108 Safari/537.36");
+            options.addArguments("Accept=text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8");
+            options.addArguments("Accept-Encoding=gzip, deflate, br");
+            options.addArguments("Accept-Language=zh-CN,zh;q=0.9,en;q=0.8");
+            options.addArguments("cache-control=no-cache");
+            options.addArguments("pragma=no-cache");
+//            options.addArguments("blink-settings=imagesEnabled=false");
+//            options.addArguments("--headless"); //无浏览器模式
+            driver = new ChromeDriver(options);
+
+            stepType = TaoDaXiangMethod.taoDaXiangAutoLoginByCookie(driver, data, log); // 登录
+            if (stepType) stepType = TaoDaXiangMethod.getItemsByKeyWord(driver, data, items, log); // 根据关键词搜索商品详情
+            if (stepType) TaoDaXiangLogicTools.insertItems(this.data, items, log);// 将items录入数据库
+        } catch (Exception e) {
+            log.append(ExceptionTools.getErrorInfo(e)).append("\r\n");
+        } finally {
+            TaoDaXiangLogicTools.setKeyWordsState(data.getInt("key_words_id"), log);
+            TaoDaXiangLogicTools.setKeyWordsTaskState(this.data.optInt("key_words_task_id"), this.data.getJSONArray("info"), log);
+            SeleniumTools.quit_driver(driver, log);
+            if (execFinish != null) {
+                execFinish.execDone(this.getKey());
+                log.append("处理请求结束，id为" + this.getKey()).append("\r\n");
+            }
+        }
+        log.append(BasicsTools.getForDate("yyyy-MM-dd HH:mm:ss SSS"));
+        logger.info(log);
+    }
+}

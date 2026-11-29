@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuling.mapper.keywords.KeyWordsDao">
+    <select id="getKeyWordsItemsList" resultType="com.alibaba.fastjson.JSONObject"
+            parameterType="com.alibaba.fastjson.JSONObject"
+            statementType="CALLABLE">
+        call zhuling.getKeyWordsInfo(#{current_page},#{page_size});
+    </select>
+
+    <insert id="insertKeyWordsList" parameterType="java.util.ArrayList" useGeneratedKeys="true"
+            keyProperty="key_words_id">
+        insert into zhuling.key_words (key_words_text) values
+        <foreach collection="list" item="item" index="index" separator=",">
+            (#{item.key_words_text})
+        </foreach>
+    </insert>
+
+    <delete id="removeKeyWordsById" parameterType="int">
+        delete from zhuling.key_words where key_words_id = #{key_words_id};
+    </delete>
+</mapper>

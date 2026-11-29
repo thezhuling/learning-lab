@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhuling.mapper.user.UserDao">
+    <insert id="insertUser" parameterType="com.zhuling.user.bean.User">
+        insert into zhuling.user(username, password, sex, address, telephone,birthday) values (#{username},#{password},#{sex},#{address},#{telephone},#{birthday});
+    </insert>
+
+    <select id="userList" resultType="com.alibaba.fastjson.JSONObject" parameterType="com.alibaba.fastjson.JSONObject"
+            statementType="CALLABLE">
+        call zhuling.getUserList(#{current_page},#{page_size});
+    </select>
+
+    <delete id="removeUserById" parameterType="int">
+        delete from zhuling.user where user_id = #{user_id};
+    </delete>
+
+    <select id="findUser" parameterType="com.alibaba.fastjson.JSONObject" resultType="com.alibaba.fastjson.JSONObject">
+        select user_id, username, password, telephone
+            from zhuling.user
+        where telephone = #{telephone};
+    </select>
+</mapper>
