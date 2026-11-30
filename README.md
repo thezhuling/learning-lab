@@ -7,6 +7,6 @@
 | 目录 | 内容 | 原仓库 |
 |---|---|---|
 | `2020-09-study-demo/` | SSM、Spring Security + JWT、Spring / MyBatis / Redis 练习、Vue demo、taobao 后台与自动化工具 | study-demo@master |
-| `2021-01-spring-boot-vue/` | Spring Boot 2.4 + Vue 2 前后端小项目：JPA / Redis / 邮件通知 / RestTemplate 连接池 + vue-cli、axios | app@main + app-ui@main |
+| `2021-01-spring-boot-vue-app/` | Spring Boot 2.4 + Vue 2 前后端小项目：JPA / Redis / 邮件通知 / RestTemplate 连接池 + vue-cli、axios（导入时的目录名是 `2021-01-spring-boot-vue/`，更早的历史用 `git log --follow` 或旧路径查） | app@main + app-ui@main |
 | `2022-01-spring-cloud/` | Spring Cloud 多服务：gateway、hystrix、注册中心、company / order / person / product / sign 服务 | 2022-Jan@master |
 | `2022-04-spring-cloud-alibaba/` | Spring Cloud Alibaba：config / provider / consumer | 2022-April@dev |
